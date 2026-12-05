@@ -109,4 +109,4 @@ https://ontology.irokosociety.org/
 
 - **Website:** [irokosociety.org](https://irokosociety.org)
 - **Ontology site:** [ontology.irokosociety.org](https://ontology.irokosociety.org)
-- **Email:** irokosociety@gmail.com
+- **Email:** info@irokosociety.org

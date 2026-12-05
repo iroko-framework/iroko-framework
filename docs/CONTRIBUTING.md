@@ -221,7 +221,7 @@ Update `owl:versionInfo` in the ontology declaration:
 ## Questions?
 
 - **Issues:** [GitHub Issues](https://github.com/iroko-framework/iroko-framework/issues)
-- **Email:** info@iroko.org
+- **Email:** info@irokosociety.org
 
 ## License
 
