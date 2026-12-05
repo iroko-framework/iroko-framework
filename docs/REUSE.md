@@ -128,4 +128,4 @@ Each community decides:
 ## Questions?
 
 - Technical: https://github.com/iroko-framework/iroko-framework/issues
-- Community: info@iroko.org
+- Community: info@irokosociety.org
