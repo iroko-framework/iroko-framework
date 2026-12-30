@@ -19,7 +19,15 @@ import argparse
 import html
 from pathlib import Path
 
-from iroko_config import FRAMEWORK_VERSION, IROKO_NS, MODULES, MODULE_CONFIG, MONTH_YEAR
+from iroko_config import (
+    ANALYTICS_HEAD,
+    FRAMEWORK_VERSION,
+    IROKO_NS,
+    MODULES,
+    MODULE_CONFIG,
+    MONTH_YEAR,
+    redirect_head,
+)
 
 SITE = "https://ontology.irokosociety.org"
 
@@ -53,10 +61,7 @@ def module_alias_page(stem: str, title: str) -> str:
   <link rel="alternate" type="application/ld+json" href="vocab/{esc(stem)}.jsonld">
   <link rel="alternate" type="application/rdf+xml" href="vocab/{esc(stem)}.rdf">
   <link rel="alternate" type="application/n-triples" href="vocab/{esc(stem)}.nt">
-  <meta http-equiv="refresh" content="0; url={esc(target)}">
-  <script>
-    location.replace('{target}' + location.hash);
-  </script>
+{redirect_head(target)}
 </head>
 <body>
   <p><a href="{esc(target)}">Continue to {esc(title)}</a>.</p>
@@ -107,6 +112,7 @@ def namespace_page() -> str:
     .formats {{ display: inline-flex; gap: .6rem; margin-left: .75rem; font-size: .8rem; }}
     .tier {{ color: var(--ink-soft); font-size: .8rem; margin-left: .75rem; }}
   </style>
+{ANALYTICS_HEAD}
 </head>
 <body>
   <main>
@@ -143,8 +149,7 @@ def framework_alias_page() -> str:
   <link rel="icon" href="/assets/ihs-favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/assets/ihs-touch-icon.png">
   <link rel="canonical" href="{SITE}/">
-  <meta http-equiv="refresh" content="0; url=/">
-  <script>location.replace('/');</script>
+{redirect_head('/', keep_hash=False)}
 </head>
 <body>
   <p><a href="/">Continue to the Iroko Framework home page</a>.</p>

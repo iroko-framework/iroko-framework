@@ -34,6 +34,8 @@ from urllib.request import Request, urlopen
 
 from rdflib import Graph
 
+from iroko_config import GA_ID
+
 
 SITE_BASE = "https://ontology.irokosociety.org"
 MODULE_PAGE_EXCLUDES = {"iroko-termlist.html", "iroko-index.html"}
@@ -363,6 +365,24 @@ class SiteCheck:
             f"RDF checked: {len(ttl_files)} Turtle files, {serializations_checked} serializations"
         )
 
+    def check_analytics(self) -> None:
+        """Every published page carries the Analytics tag exactly once."""
+        folders = ["", "docs", "iroko-framework", "vocab", "whitepaper",
+                   "whitepaper/First-edition", "whitepaper/second-edition"]
+        pages = [
+            path
+            for folder in folders
+            for path in sorted((self.root / folder).glob("*.html"))
+            # Search Console ownership file: its contents must not change.
+            # "- Copy" files are local drafts that git ignores.
+            if not path.name.startswith("google") and " - Copy" not in path.name
+        ]
+        for path in pages:
+            count = self.read_text(path).count(f"googletagmanager.com/gtag/js?id={GA_ID}")
+            if count != 1:
+                self.error(f"{path.relative_to(self.root)}: expected 1 Analytics tag, found {count}")
+        self.note(f"Analytics tag checked: {len(pages)} pages")
+
     def check_sitemap_and_robots(self) -> None:
         robots_path = self.root / "robots.txt"
         sitemap_path = self.root / "sitemap.xml"
@@ -449,6 +469,7 @@ class SiteCheck:
         self.check_term_links()
         self.check_js_syntax()
         self.check_rdf()
+        self.check_analytics()
         self.check_sitemap_and_robots()
         return not self.errors
 

@@ -100,10 +100,18 @@ Vocabularies are released under [CC0 1.0 Universal](https://creativecommons.org/
 ## Citation
 
 ```text
-Iroko Historical Society. (2026). Iroko Framework: Semantic Vocabularies
-for Afro-Atlantic Sacred Knowledge Systems.
-https://ontology.irokosociety.org/
+Fágbèmí Ọ̀., Délé. (2026). Iroko Framework: Semantic Vocabularies
+for Afro-Atlantic Sacred Knowledge Systems. Iroko Historical Society.
+https://doi.org/10.5281/zenodo.19157678
 ```
+
+That DOI stands for the vocabularies as a whole. Please also name the module and version you used, for example `iroko-core` 1.4.0. Machine-readable details are in [CITATION.cff](CITATION.cff).
+
+## Tell Us You Use It
+
+If you use the Iroko Framework in a catalog, dataset, paper, or course, please write to info@irokosociety.org. Tell us who you are, which modules you use, and what they help you describe. A link is welcome if the work is public.
+
+This is a request, not a condition. The vocabularies are CC0, and you do not need permission to use them. Please do not send restricted or community-held records; a description of the use is enough.
 
 ## Contact
 

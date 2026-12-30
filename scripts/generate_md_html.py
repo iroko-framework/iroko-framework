@@ -42,7 +42,7 @@ except ImportError:
     print("    pip install markdown --break-system-packages")
     sys.exit(1)
 
-from iroko_config import FRAMEWORK_VERSION, MONTH_YEAR
+from iroko_config import ANALYTICS_HEAD, FRAMEWORK_VERSION, MONTH_YEAR
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -207,6 +207,7 @@ HTML_TEMPLATE = """\
       margin-bottom: 2rem;
     }}
   </style>
+{analytics}
 </head>
 <body>
 
@@ -282,6 +283,7 @@ def md_to_html(md_path: Path, css_depth: int = 1, include_toc: bool = True) -> s
         toc_block = ""
 
     return HTML_TEMPLATE.format(
+        analytics=ANALYTICS_HEAD,
         title=html_module.escape(title),
         css_path=css_prefix + "assets/",
         root_path=root_prefix,

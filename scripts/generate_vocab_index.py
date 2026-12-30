@@ -30,7 +30,7 @@ except ImportError:
     print("ERROR: rdflib not found. Install with: pip install rdflib --break-system-packages")
     sys.exit(1)
 
-from iroko_config import MODULES, IROKO_NS
+from iroko_config import MODULES, IROKO_NS, ANALYTICS_HEAD, redirect_head
 
 IROKO = Namespace(IROKO_NS)
 
@@ -294,6 +294,7 @@ PAGE_HTML = """\
       font-size: .9rem;
     }}
   </style>
+{analytics}
 </head>
 <body>
 
@@ -490,8 +491,7 @@ def legacy_index_redirect(target_name: str) -> str:
   <link rel="icon" href="/assets/ihs-favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/assets/ihs-touch-icon.png">
   <link rel="canonical" href="{target}">
-  <meta http-equiv="refresh" content="0; url={target}">
-  <script>location.replace('{target}' + location.hash);</script>
+{redirect_head(target)}
 </head>
 <body>
   <p><a href="{target}">Continue to the Full Vocabulary Index</a>.</p>
@@ -612,6 +612,7 @@ def main():
     rows_html = build_rows(all_terms, mod_browse_urls)
 
     page = PAGE_HTML.format(
+        analytics   = ANALYTICS_HEAD,
         total_terms = total,
         n_classes   = n_classes,
         n_props     = n_props,

@@ -16,6 +16,55 @@ MONTH_YEAR        = "May 2026"
 IROKO_NS = "https://ontology.irokosociety.org/iroko#"
 
 # ---------------------------------------------------------------------------
+# Google Analytics
+# Every published page carries this tag. Generators insert it from here;
+# hand-maintained pages (index.html, docs/, vocab/index.html, whitepaper/)
+# hold their own copy. check_site.py fails if any page lacks the ID.
+# The closing </script> stays unindented: check_site.py matches on it.
+# ---------------------------------------------------------------------------
+GA_ID = "G-Z6Q0QF555M"
+
+ANALYTICS_HEAD = f"""<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+
+  gtag('config', '{GA_ID}');
+</script>"""
+
+
+def redirect_head(target: str, keep_hash: bool = True) -> str:
+    """Head markup for a redirect page that records the visit, then moves on.
+
+    The redirect fires as soon as Analytics reports the page view, at once if
+    the tag is blocked, and after one second at most. Browsers without
+    JavaScript follow the meta refresh immediately.
+    """
+    suffix = " + location.hash" if keep_hash else ""
+    return f"""<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
+<!-- Google tag (gtag.js), then redirect -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  var redirected = false;
+  function go() {{
+    if (redirected) return;
+    redirected = true;
+    location.replace('{target}'{suffix});
+  }}
+  setTimeout(go, 1000);
+  gtag('js', new Date());
+  gtag('config', '{GA_ID}', {{'event_callback': go}});
+  var tag = document.createElement('script');
+  tag.async = true;
+  tag.onerror = go;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id={GA_ID}';
+  document.head.appendChild(tag);
+</script>"""
+
+# ---------------------------------------------------------------------------
 # Module registry
 # Used by: generate_vocab_index.py, update_index_counts.py, manage/app.py
 # Tuple fields: (display_name, tier, tag_label, namespace_uri, ttl_stem)

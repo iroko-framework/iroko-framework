@@ -31,7 +31,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # Shared config: module registry, access map, version strings
-from iroko_config import MODULE_CONFIG, ACCESS_MAP, KNOWN_SKIPS, FRAMEWORK_VERSION, IROKO_NS
+from iroko_config import MODULE_CONFIG, ACCESS_MAP, KNOWN_SKIPS, FRAMEWORK_VERSION, IROKO_NS, ANALYTICS_HEAD
 
 IROKO = Namespace(IROKO_NS)
 
@@ -1250,6 +1250,7 @@ def generate_html(ttl_path, output_path, cfg, incoming_index):
   <link rel="stylesheet" href="../assets/iroko-style.css">
   <style>{PAGE_CSS}
   </style>
+{ANALYTICS_HEAD}
 </head>
 <body>
 
