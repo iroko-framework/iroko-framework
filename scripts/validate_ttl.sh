@@ -36,7 +36,7 @@ for ttl_file in "$VOCAB_DIR"/*.ttl; do
             echo "✗ INVALID"
             echo "  Errors:"
             rapper -i turtle -o ntriples "$ttl_file" 2>&1 | grep -E "rapper: (Error|Warning)" | sed 's/^/    /'
-            ((errors++))
+            errors=$((errors + 1))
         fi
     fi
 done

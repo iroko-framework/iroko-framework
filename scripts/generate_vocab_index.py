@@ -122,8 +122,9 @@ def extract_terms(ttl_path: Path, mod_name: str, ns: str) -> list[dict]:
                 "definition": best_def(g, uri),
             })
 
-    # Concepts (SKOS)
-    for uri in g.subjects(SKOS.inScheme, None):
+    # Concepts (SKOS): every declared concept, with or without a scheme,
+    # the same definition update_index_counts.py uses for the totals.
+    for uri in set(g.subjects(SKOS.inScheme, None)) | set(g.subjects(RDF.type, SKOS.Concept)):
         if not str(uri).startswith(ns):
             continue
         tid = local_id(str(uri))

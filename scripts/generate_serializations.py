@@ -27,7 +27,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 try:
-    from rdflib import Graph, ConjunctiveGraph
+    from rdflib import Graph
+    from rdflib.compare import isomorphic
 except ImportError:
     print("ERROR: rdflib not installed. Run: pip install rdflib")
     sys.exit(1)
@@ -68,6 +69,21 @@ KNOWN_SKIPS = {
 # Core serialization
 # ---------------------------------------------------------------------------
 
+def is_current(out_path: Path, fmt: str, source: Graph) -> bool:
+    """True if the published file already states exactly what the TTL states.
+
+    rdflib writes statements in no fixed order, so comparing text would
+    rewrite every file on every build. Compare the statements instead.
+    """
+    if not out_path.exists():
+        return False
+    try:
+        published = Graph().parse(str(out_path), format=fmt)
+    except Exception:
+        return False
+    return len(published) == len(source) and isomorphic(published, source)
+
+
 def serialize_ttl(ttl_path: Path, formats: list[str], dry_run: bool = False) -> dict:
     """
     Parse a single TTL and write requested serialization formats.
@@ -90,6 +106,11 @@ def serialize_ttl(ttl_path: Path, formats: list[str], dry_run: bool = False) -> 
         if dry_run:
             print(f"  ~ {out_path.name}  ({fmt['description']}) — would write")
             results[fmt_key] = None
+            continue
+
+        if is_current(out_path, fmt["rdflib_fmt"], g):
+            print(f"  = {out_path.name}  unchanged")
+            results[fmt_key] = True
             continue
 
         try:
@@ -224,7 +245,7 @@ def main():
         print(f"Dry run complete: {skipped} files would be written")
     else:
         total = len(ttl_files) * len(args.formats)
-        print(f"Done: {ok}/{total} files written, {err} errors")
+        print(f"Done: {ok}/{total} files current, {err} errors")
         if err:
             sys.exit(1)
 

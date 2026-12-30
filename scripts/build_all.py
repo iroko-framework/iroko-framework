@@ -27,6 +27,7 @@ All scripts are located in the same directory as build_all.py.
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -122,7 +123,9 @@ def run_script(name: str, extra_args: list[str] | None = None) -> int:
         return 1
     cmd = [sys.executable, str(script)] + (extra_args or [])
     sys.stdout.flush()
-    result = subprocess.run(cmd)
+    # A fixed hash seed keeps rdflib's ordering the same from build to build,
+    # so a rebuild only changes pages whose source changed.
+    result = subprocess.run(cmd, env={**os.environ, "PYTHONHASHSEED": "0"})
     return result.returncode
 
 

@@ -198,7 +198,7 @@ MODULE_CONFIG = {
     },
     "iroko-sankofa": {
         "title":    "Sankofa Module — Documentary Apparatus &amp; Reclamation Movements",
-        "subtitle": "Colonial slave paper, diaspora returns, reconstructed practice, and heritage relationships",
+        "subtitle": "Colonial slave paper, Atlantic-crossing returns, reconstructed practice, and heritage relationships",
         "tag_cls":  "tag-upcoming", "tag_text": "Movements",
         "prefix":   "sankofa:", "dot_cls": "dot-other",
         "layer":    "Domain",

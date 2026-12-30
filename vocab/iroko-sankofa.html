@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Colonial slave paper, diaspora returns, reconstructed practice, and heritage relationships">
+  <meta name="description" content="Colonial slave paper, Atlantic-crossing returns, reconstructed practice, and heritage relationships">
   <title>Sankofa Module — Documentary Apparatus &amp;amp; Reclamation Movements — Iroko Framework Vocabularies</title>
   <link rel="icon" href="../assets/ihs-favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../assets/ihs-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Iroko Historical Society">
   <meta property="og:title" content="Sankofa Module — Documentary Apparatus &amp;amp; Reclamation Movements — Iroko Framework Vocabularies">
-  <meta property="og:description" content="Colonial slave paper, diaspora returns, reconstructed practice, and heritage relationships">
+  <meta property="og:description" content="Colonial slave paper, Atlantic-crossing returns, reconstructed practice, and heritage relationships">
   <meta property="og:url" content="https://ontology.irokosociety.org/vocab/iroko-sankofa.html">
   <meta property="og:image" content="https://ontology.irokosociety.org/assets/og-onto-sankofa.png">
   <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
   <meta property="og:image:type" content="image/png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sankofa Module — Documentary Apparatus &amp;amp; Reclamation Movements — Iroko Framework Vocabularies">
-  <meta name="twitter:description" content="Colonial slave paper, diaspora returns, reconstructed practice, and heritage relationships">
+  <meta name="twitter:description" content="Colonial slave paper, Atlantic-crossing returns, reconstructed practice, and heritage relationships">
   <meta name="twitter:image" content="https://ontology.irokosociety.org/assets/og-onto-sankofa.png">
   <link rel="stylesheet" href="../assets/iroko-style.css">
   <style>
@@ -365,7 +365,7 @@
     <div>
       <span class="module-tag tag-upcoming">Movements</span>
       <h1>Sankofa Module — Documentary Apparatus &amp;amp; Reclamation Movements</h1>
-      <p class="subtitle">Colonial slave paper, diaspora returns, reconstructed practice, and heritage relationships</p>
+      <p class="subtitle">Colonial slave paper, Atlantic-crossing returns, reconstructed practice, and heritage relationships</p>
       <div class="header-meta">
         <span class="meta-pill">sankofa:&nbsp; https://ontology.irokosociety.org/iroko-sankofa#</span>
         <span class="meta-pill">v1.3.1</span>
@@ -921,8 +921,8 @@ function conceptTurtle(c) {
     `    skos:prefLabel "${turtleLiteral(c.label)}"@en ;`
   ];
   if (c.definition) lines.push(`    skos:definition "${turtleLiteral(c.definition)}"@en ;`);
-  lines.push(`    skos:inScheme ${c.scheme} .`);
-  return lines.join('\n');
+  if (c.scheme) lines.push(`    skos:inScheme ${c.scheme} .`);
+  return lines.join('\n').replace(/ ;$/, ' .');
 }
 
 function conceptRefHTML(item) {
@@ -1090,7 +1090,7 @@ function activateConcept(key, opts = {}) {
   document.getElementById('cp-label').textContent = c.label;
   document.getElementById('cp-def').textContent = c.definition || 'No definition recorded yet.';
   document.getElementById('cp-meta').innerHTML = `
-    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme)}</span></div>
+    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme || 'none')}</span></div>
     <div class="cp-meta"><span class="cp-meta-k">Canonical URI</span><span class="cp-meta-v">${escapeHTML(conceptURI(c))}</span></div>
     ${c.notation ? `<div class="cp-meta"><span class="cp-meta-k">Notation</span><span class="cp-meta-v">${escapeHTML(c.notation)}</span></div>` : ''}
   `;

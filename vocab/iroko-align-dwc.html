@@ -368,7 +368,7 @@
       <p class="subtitle">Alignment of Iroko Framework plant classes and properties to Darwin Core</p>
       <div class="header-meta">
         <span class="meta-pill">iroko:&nbsp; https://ontology.irokosociety.org/iroko-align-dwc#</span>
-        <span class="meta-pill">v1.0.0</span>
+        <span class="meta-pill">v1.0.1</span>
         <span class="meta-pill"><a href="iroko-align-dwc.ttl" style="color:inherit;">Download TTL ↓</a></span>
         <span class="meta-pill"><a href="https://github.com/iroko-framework/iroko-framework" style="color:inherit;">GitHub ↗</a></span>
       </div>
@@ -478,7 +478,7 @@
           <button class="cite-tab" onclick="setCiteFormat('ris',this)">RIS</button>
         </div>
         <div class="cite-text" id="cite-display">
-          Iroko Historical Society. (2026). <em>Iroko Framework: Darwin Core Alignment</em> (v1.0.0). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.
+          Iroko Historical Society. (2026). <em>Iroko Framework: Darwin Core Alignment</em> (v1.0.1). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.
         </div>
         <button class="btn-cite-copy" id="module-cite-btn" onclick="copyModuleCite()">Copy Citation</button>
         <div class="format-links">
@@ -518,7 +518,7 @@ const CLASSES = {};
 const PROPERTIES = [];
 const CONCEPTS = {};
 const MODULE_CROSS = [];
-const CITE_FORMATS = {"plain": "Iroko Historical Society. (2026). Darwin Core Alignment (v1.0.0). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.", "plainHTML": "Iroko Historical Society. (2026). <em>Iroko Framework: Darwin Core Alignment</em> (v1.0.0). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.", "bibtex": "@misc{iroko_align_dwc_2026,\n  author    = {{Iroko Historical Society}},\n  title     = {{Iroko Framework: Darwin Core Alignment}},\n  year      = {2026},\n  version   = {1.0.0},\n  url       = {https://ontology.irokosociety.org/vocab/iroko-align-dwc.html},\n  note      = {CC0 1.0 Universal}\n}", "ris": "TY  - DATA\nAU  - Iroko Historical Society\nTI  - Iroko Framework: Darwin Core Alignment\nPY  - 2026\nUR  - https://ontology.irokosociety.org/vocab/iroko-align-dwc.html\nVL  - 1.0.0\nN1  - CC0 1.0 Universal\nER  -"};
+const CITE_FORMATS = {"plain": "Iroko Historical Society. (2026). Darwin Core Alignment (v1.0.1). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.", "plainHTML": "Iroko Historical Society. (2026). <em>Iroko Framework: Darwin Core Alignment</em> (v1.0.1). https://ontology.irokosociety.org/vocab/iroko-align-dwc.html. CC0 1.0 Universal.", "bibtex": "@misc{iroko_align_dwc_2026,\n  author    = {{Iroko Historical Society}},\n  title     = {{Iroko Framework: Darwin Core Alignment}},\n  year      = {2026},\n  version   = {1.0.1},\n  url       = {https://ontology.irokosociety.org/vocab/iroko-align-dwc.html},\n  note      = {CC0 1.0 Universal}\n}", "ris": "TY  - DATA\nAU  - Iroko Historical Society\nTI  - Iroko Framework: Darwin Core Alignment\nPY  - 2026\nUR  - https://ontology.irokosociety.org/vocab/iroko-align-dwc.html\nVL  - 1.0.1\nN1  - CC0 1.0 Universal\nER  -"};
 
 // ── Access badge ─────────────────────────────────────────────────────────────
 function accessBadge(a) {
@@ -582,8 +582,8 @@ function conceptTurtle(c) {
     `    skos:prefLabel "${turtleLiteral(c.label)}"@en ;`
   ];
   if (c.definition) lines.push(`    skos:definition "${turtleLiteral(c.definition)}"@en ;`);
-  lines.push(`    skos:inScheme ${c.scheme} .`);
-  return lines.join('\n');
+  if (c.scheme) lines.push(`    skos:inScheme ${c.scheme} .`);
+  return lines.join('\n').replace(/ ;$/, ' .');
 }
 
 function conceptRefHTML(item) {
@@ -751,7 +751,7 @@ function activateConcept(key, opts = {}) {
   document.getElementById('cp-label').textContent = c.label;
   document.getElementById('cp-def').textContent = c.definition || 'No definition recorded yet.';
   document.getElementById('cp-meta').innerHTML = `
-    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme)}</span></div>
+    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme || 'none')}</span></div>
     <div class="cp-meta"><span class="cp-meta-k">Canonical URI</span><span class="cp-meta-v">${escapeHTML(conceptURI(c))}</span></div>
     ${c.notation ? `<div class="cp-meta"><span class="cp-meta-k">Notation</span><span class="cp-meta-v">${escapeHTML(c.notation)}</span></div>` : ''}
   `;

@@ -268,7 +268,7 @@ The PROV-O alignment file (`iroko-align-prov.ttl`) is provided as a reference-on
 
 | Module | Classes | Properties | Schemes | Concepts |
 |---|---:|---:|---:|---:|
-| iroko-core | 19 | 80 | 11 | 112 |
+| iroko-core | 19 | 80 | 11 | 117 |
 | iroko-agency | 11 | 11 | — | — |
 | iroko-authority | 6 | 12 | 4 | 31 |
 | iroko-epistemic | 5 | 5 | 1 | 8 |
@@ -284,7 +284,7 @@ The PROV-O alignment file (`iroko-align-prov.ttl`) is provided as a reference-on
 | iroko-ngoma | 5 | 27 | 4 | 31 |
 | iroko-sankofa | 5 | 31 | 8 | 49 |
 | iroko-qal | 6 | 27 | 5 | 37 |
-| **Total** | **101** | **413** | **76** | **650** |
+| **Total** | **101** | **413** | **76** | **655** |
 
 All 413 properties across all 16 modules carry `iroko:minimumAccessLevel` annotations.
 

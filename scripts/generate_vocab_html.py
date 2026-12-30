@@ -302,13 +302,24 @@ def get_all_properties(g):
 
 
 def get_schemes(g):
+    """Concept schemes with their concepts.
+
+    Concepts declared without skos:inScheme come last, in a group with an
+    empty id, so that every declared concept appears on its module page.
+    """
     out = []
-    for scheme in g.subjects(RDF.type, SKOS.ConceptScheme):
-        if not str(scheme).startswith(IROKO_NS): continue
-        scheme_id = local(str(scheme))
-        scheme_label = label_rdf(g, scheme) or pref_label(g, scheme)
+    unschemed = [c for c in g.subjects(RDF.type, SKOS.Concept)
+                 if g.value(c, SKOS.inScheme) is None and str(c).startswith(IROKO_NS)]
+    groups = [
+        (s, local(str(s)), label_rdf(g, s) or pref_label(g, s), g.subjects(SKOS.inScheme, s))
+        for s in g.subjects(RDF.type, SKOS.ConceptScheme)
+        if str(s).startswith(IROKO_NS)
+    ]
+    if unschemed:
+        groups.append((None, "", "Concepts outside a scheme", unschemed))
+    for scheme, scheme_id, scheme_label, members in groups:
         concepts = []
-        for c in g.subjects(SKOS.inScheme, scheme):
+        for c in members:
             if not str(c).startswith(IROKO_NS): continue
             cid = local(str(c))
             narrower_nodes = list(g.objects(c, SKOS.narrower)) + list(g.subjects(SKOS.broader, c))
@@ -325,7 +336,7 @@ def get_schemes(g):
                 "narrower":  concept_refs(g, narrower_nodes),
                 "related":   concept_refs(g, related_nodes),
                 "usedBy":    concept_usage_refs(g, c, scheme),
-                "scheme":    "iroko:" + scheme_id,
+                "scheme":    "iroko:" + scheme_id if scheme_id else "",
                 "schemeId":  scheme_id,
                 "schemeLabel": scheme_label,
             })
@@ -335,7 +346,7 @@ def get_schemes(g):
             "count":    len(concepts),
             "concepts": sorted(concepts, key=lambda x: x["label"]),
         })
-    return sorted(out, key=lambda x: x["label"])
+    return sorted(out, key=lambda x: (not x["id"], x["label"]))
 
 
 # ---------------------------------------------------------------------------
@@ -743,8 +754,8 @@ function conceptTurtle(c) {
     `    skos:prefLabel "${turtleLiteral(c.label)}"@en ;`
   ];
   if (c.definition) lines.push(`    skos:definition "${turtleLiteral(c.definition)}"@en ;`);
-  lines.push(`    skos:inScheme ${c.scheme} .`);
-  return lines.join('\n');
+  if (c.scheme) lines.push(`    skos:inScheme ${c.scheme} .`);
+  return lines.join('\n').replace(/ ;$/, ' .');
 }
 
 function conceptRefHTML(item) {
@@ -912,7 +923,7 @@ function activateConcept(key, opts = {}) {
   document.getElementById('cp-label').textContent = c.label;
   document.getElementById('cp-def').textContent = c.definition || 'No definition recorded yet.';
   document.getElementById('cp-meta').innerHTML = `
-    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme)}</span></div>
+    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme || 'none')}</span></div>
     <div class="cp-meta"><span class="cp-meta-k">Canonical URI</span><span class="cp-meta-v">${escapeHTML(conceptURI(c))}</span></div>
     ${c.notation ? `<div class="cp-meta"><span class="cp-meta-k">Notation</span><span class="cp-meta-v">${escapeHTML(c.notation)}</span></div>` : ''}
   `;
@@ -1139,7 +1150,7 @@ def generate_html(ttl_path, output_path, cfg, incoming_index):
 
     # Counts
     n_classes  = len(classes)
-    n_schemes  = len(schemes)
+    n_schemes  = sum(1 for s in schemes if s["id"])
     n_concepts = sum(s["count"] for s in schemes)
     n_props    = len(properties)
 
@@ -1223,7 +1234,12 @@ def generate_html(ttl_path, output_path, cfg, incoming_index):
 
     og_title = f"{title} — Iroko Framework Vocabularies"
     og_desc  = subtitle or f"Controlled vocabulary module of the Iroko Framework for Afro-Atlantic sacred knowledge systems: {mod_short}."
-    og_image = "https://ontology.irokosociety.org/assets/og-iroko-framework.png"
+    # Each module has its own card (generate_og_cards.py); fall back to the
+    # general one until a new module's card has been made.
+    og_file  = f"og-onto-{stem.replace('iroko-', '')}.png"
+    if not (Path(__file__).resolve().parent.parent / "assets" / og_file).exists():
+        og_file = "og-iroko-framework.png"
+    og_image = f"https://ontology.irokosociety.org/assets/{og_file}"
 
     A(f"""<!DOCTYPE html>
 <html lang="en">
@@ -1394,7 +1410,7 @@ def generate_html(ttl_path, output_path, cfg, incoming_index):
             A(f"""      <div class="scheme-block">
         <div class="scheme-head">
           <div>
-            <span class="sh-uri">iroko:{h(scheme['id'])}</span>
+            <span class="sh-uri">{h('iroko:' + scheme['id'] if scheme['id'] else 'no scheme')}</span>
             <span class="sh-label">{h(scheme['label'])}</span>
           </div>
             <span class="sh-count">{scheme['count']} concept{'s' if scheme['count']!=1 else ''}</span>

@@ -824,8 +824,8 @@ function conceptTurtle(c) {
     `    skos:prefLabel "${turtleLiteral(c.label)}"@en ;`
   ];
   if (c.definition) lines.push(`    skos:definition "${turtleLiteral(c.definition)}"@en ;`);
-  lines.push(`    skos:inScheme ${c.scheme} .`);
-  return lines.join('\n');
+  if (c.scheme) lines.push(`    skos:inScheme ${c.scheme} .`);
+  return lines.join('\n').replace(/ ;$/, ' .');
 }
 
 function conceptRefHTML(item) {
@@ -993,7 +993,7 @@ function activateConcept(key, opts = {}) {
   document.getElementById('cp-label').textContent = c.label;
   document.getElementById('cp-def').textContent = c.definition || 'No definition recorded yet.';
   document.getElementById('cp-meta').innerHTML = `
-    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme)}</span></div>
+    <div class="cp-meta"><span class="cp-meta-k">Scheme</span><span class="cp-meta-v">${escapeHTML(c.scheme || 'none')}</span></div>
     <div class="cp-meta"><span class="cp-meta-k">Canonical URI</span><span class="cp-meta-v">${escapeHTML(conceptURI(c))}</span></div>
     ${c.notation ? `<div class="cp-meta"><span class="cp-meta-k">Notation</span><span class="cp-meta-v">${escapeHTML(c.notation)}</span></div>` : ''}
   `;
